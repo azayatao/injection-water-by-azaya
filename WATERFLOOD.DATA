@@ -1,0 +1,180 @@
+-- ============================================================
+-- WATERFLOOD.DATA
+-- Model awal: waterflood minyak-air, grid 10 x 10 x 3
+-- Satu injektor (pojok 1,1) dan satu produser (pojok 10,10)
+-- Satuan: METRIC (m, bar, sm3/hari, mD)
+-- ============================================================
+
+RUNSPEC
+-- ------------------------------------------------------------
+-- Ukuran model, fasa, satuan, dan batas dimensi array
+-- ------------------------------------------------------------
+
+TITLE
+  Waterflood 10x10x3 - model belajar pertama
+
+-- NX NY NZ
+DIMENS
+  10 10 3 /
+
+-- Fasa yang aktif (tanpa gas dulu, supaya sederhana)
+OIL
+WATER
+
+METRIC
+
+-- Jumlah tabel saturasi/PVT: semua default (1 tabel)
+TABDIMS
+/
+
+-- maks sumur, maks perforasi/sumur, maks grup, maks sumur/grup
+WELLDIMS
+  2 3 1 2 /
+
+START
+  1 JAN 2027 /
+
+-- Satu file hasil gabungan (.UNRST, .UNSMRY)
+UNIFOUT
+
+
+GRID
+-- ------------------------------------------------------------
+-- Geometri sel dan properti batuan
+-- ------------------------------------------------------------
+
+-- Tulis properti grid ke file .INIT
+INIT
+
+-- Ukuran tiap sel: 100 m x 100 m x 10 m (10*10*3 = 300 sel)
+DX
+  300*100 /
+DY
+  300*100 /
+DZ
+  300*10 /
+
+-- Kedalaman puncak lapisan paling atas (100 nilai = 10 x 10)
+TOPS
+  100*2000 /
+
+-- Porositas dan permeabilitas (mD)
+PORO
+  300*0.2 /
+PERMX
+  300*200 /
+PERMY
+  300*200 /
+PERMZ
+  300*20 /
+
+
+PROPS
+-- ------------------------------------------------------------
+-- Sifat fluida dan batuan
+-- ------------------------------------------------------------
+
+-- Air: Pref(bar)  Bw  Cw(1/bar)  viskositas(cP)  viscosibility
+PVTW
+  250  1.03  4.5E-5  0.5  0 /
+
+-- Batuan: Pref(bar)  kompresibilitas(1/bar)
+ROCK
+  250  4.0E-5 /
+
+-- Minyak mati (tanpa gas terlarut): P(bar)  Bo  viskositas(cP)
+PVDO
+  100  1.20  1.5
+  200  1.18  1.5
+  300  1.16  1.5
+  400  1.14  1.5 /
+
+-- Densitas di kondisi permukaan (kg/m3): minyak, air, gas
+DENSITY
+  850  1000  1 /
+
+-- Permeabilitas relatif minyak-air: Sw  Krw  Krow  Pcow
+SWOF
+  0.20  0.00  1.00  0
+  0.30  0.02  0.70  0
+  0.40  0.06  0.45  0
+  0.50  0.12  0.25  0
+  0.60  0.20  0.10  0
+  0.70  0.30  0.03  0
+  0.80  0.42  0.00  0
+  1.00  1.00  0.00  0 /
+
+
+SOLUTION
+-- ------------------------------------------------------------
+-- Kondisi awal reservoir (kesetimbangan hidrostatik)
+-- ------------------------------------------------------------
+
+-- Datum(m)  P_datum(bar)  OWC(m)  Pc_OWC  GOC(m)  Pc_GOC
+-- OWC 2100 m ada di bawah grid -> seluruh model zona minyak (Sw = Swc)
+EQUIL
+  2015  250  2100  0  1900  0 /
+
+-- Simpan hasil grid (tekanan, saturasi) di tiap report step
+RPTRST
+  BASIC=2 /
+
+
+SUMMARY
+-- ------------------------------------------------------------
+-- Data produksi yang dicatat (untuk grafik)
+-- ------------------------------------------------------------
+
+-- Seluruh lapangan
+FOPR
+FOPT
+FWPR
+FWPT
+FWCT
+FWIR
+FWIT
+FPR
+
+-- Per sumur (garis miring = semua sumur)
+WBHP
+/
+WOPR
+/
+WWCT
+/
+WWIR
+/
+
+
+SCHEDULE
+-- ------------------------------------------------------------
+-- Sumur dan jadwal operasi
+-- ------------------------------------------------------------
+
+-- Nama  Grup  I  J  Zref  FasaUtama
+WELSPECS
+  PROD  G1  10  10  1*  OIL   /
+  INJ   G1   1   1  1*  WATER /
+/
+
+-- Nama  I  J  K_atas  K_bawah  Status  SatNum  CF  Diameter(m)
+COMPDAT
+  PROD  10  10  1  3  OPEN  1*  1*  0.2 /
+  INJ    1   1  1  3  OPEN  1*  1*  0.2 /
+/
+
+-- Produser: kontrol laju minyak 800 sm3/hari, batas BHP minimum 150 bar
+WCONPROD
+  PROD  OPEN  ORAT  800  4*  150 /
+/
+
+-- Injektor: kontrol laju air 900 sm3/hari, batas BHP maksimum 350 bar
+WCONINJE
+  INJ  WATER  OPEN  RATE  900  1*  350 /
+/
+
+-- Langkah waktu (hari): 1 + 4 + 25 + 119 x 30 = 3600 hari (~10 tahun)
+TSTEP
+  1  4  25  119*30 /
+
+END

@@ -1,0 +1,22 @@
+__pycache__/
+*.py[cod]
+*.bak
+*Zone.Identifier*
+*.tmp
+
+# Downloaded dependency; run ./run.sh unduh-three to fetch it when needed.
+vendor/
+
+# Generated simulations, viewers, and run logs.
+lab/
+cadangan/
+contoh/
+WATERFLOOD_viewer.html
+*.DBG
+*.EGRID
+*.ESMRY
+*.INIT
+*.PRT
+*.SMSPEC
+*.UNRST
+*.UNSMRY
